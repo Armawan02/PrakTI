@@ -17,10 +17,11 @@
                             {{ $akhir->tanda_terbuka }} bagian ditandai <mark>kuning</mark> oleh {{ $pengajuan->pembimbing?->nama_lengkap ?? 'dosen pembimbing' }}. Perbaiki lalu unggah versi baru.</div>
                     @elseif ($akhir->status === 'menunggu')<div class="alert alert-info mb-0">Versi {{ $akhir->versi }} sedang diperiksa dosen pembimbing.</div>
                     @else<div class="alert alert-success mb-0">Versi {{ $akhir->versi }} disetujui. Lanjutkan ke <a href="{{ route('mahasiswa.penilaian.index') }}" class="alert-link">Penilaian KPI</a>.</div>@endif
-                    @if ($template->isNotEmpty())
-                        <h3 class="pk-subtitle mt-4">Template laporan</h3>
-                        @foreach ($template as $t)<x-berkas :href="route('template.unduh', $t->kode)" :nama="$t->nama" :ukuran="$t->ukuran" class="mb-2" />@endforeach
-                    @endif
+                    <h3 class="pk-subtitle mt-4">Template laporan</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('mahasiswa.laporan.template') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>Unduh Template Laporan KPI Informatika (PDF)</a>
+                        <a href="{{ route('mahasiswa.laporan.template', ['lihat' => 1]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1" aria-hidden="true"></i>Lihat</a>
+                    </div>
                 </section>
             </div>
             <div class="col-lg-5">

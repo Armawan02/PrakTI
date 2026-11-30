@@ -5,24 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul') | PrakTI</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-    <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
     <style>
         :root { --ink: #1F3A5F; --line: #C9D3E0; }
         * { box-sizing: border-box; }
-        body { font-family: "Switzer", "Segoe UI", Arial, sans-serif; color: #1E2632; margin: 0; background: #EEF1F5; font-size: 11pt; }
+        body { font-family: "Times New Roman", Times, serif; color: #1E2632; margin: 0; background: #EEF1F5; font-size: 11pt; line-height: 1.15; }
         .toolbar { position: sticky; top: 0; display: flex; gap: .5rem; justify-content: center; padding: .75rem; background: #fff; border-bottom: 1px solid var(--line); }
         .toolbar button, .toolbar a { font: inherit; font-weight: 600; padding: .5rem 1rem; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; text-decoration: none; }
         .toolbar a { background: #fff; color: var(--ink); }
-        .halaman { background: #fff; width: 210mm; min-height: 297mm; margin: 1.5rem auto; padding: 18mm 18mm 20mm; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+        .halaman { background: #fff; width: 210mm; min-height: 297mm; margin: 1.5rem auto; padding: 30mm 30mm 30mm 40mm; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
         .kop { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 16px; }
         .kop strong { font-size: 13pt; color: var(--ink); }
-        .kop-resmi { display: grid; grid-template-columns: 68px 1fr; align-items: center; gap: 12px; border-bottom: 4px double #111; padding-bottom: 8px; margin-bottom: 16px; color: #111; text-align: center; line-height: 1.25; }
-        .kop-resmi img { width: 68px; height: 68px; object-fit: contain; }
-        .kop-resmi-kementerian { font-size: 8.5pt; }
-        .kop-resmi-universitas { font-size: 13pt; font-weight: 700; }
-        .kop-resmi-fakultas { font-size: 11pt; font-weight: 700; }
-        .kop-resmi-kontak { margin-top: 3px; font-size: 7.5pt; }
+        .kop-resmi { display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; align-items: center; gap: 8px; border-bottom: 4px double #111; padding-bottom: 8px; margin-bottom: 16px; color: #111; text-align: center; line-height: 1.15; }
+        .kop-resmi img, .kop-resmi-spacer { width: 58px; height: 58px; }
+        .kop-resmi img { object-fit: contain; }
+        .kop-resmi-kementerian { font-size: 8pt; }
+        .kop-resmi-universitas { font-size: 12pt; font-weight: 700; }
+        .kop-resmi-fakultas { font-size: 10pt; font-weight: 700; }
+        .kop-resmi-kontak { margin-top: 3px; font-size: 7pt; }
         h1 { font-size: 14pt; text-align: center; margin: 0 0 14px; letter-spacing: .02em; }
         table { width: 100%; border-collapse: collapse; }
         .identitas td { padding: 2px 0; vertical-align: top; }
@@ -42,11 +41,11 @@
         .ttd .ruang { height: 64px; }
         .ttd .nama { font-weight: 600; text-decoration: underline; }
         .catatan { margin-top: 18px; font-size: 9.5pt; color: #4A5565; }
-        @page { size: A4; margin: 0; }
+        @page { size: A4; margin: 30mm 30mm 30mm 40mm; }
         @media print {
             body { background: #fff; }
             .toolbar { display: none; }
-            .halaman { margin: 0; box-shadow: none; width: auto; min-height: auto; }
+            .halaman { margin: 0; padding: 0; box-shadow: none; width: auto; min-height: auto; }
             tr { page-break-inside: avoid; }
         }
     </style>

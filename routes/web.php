@@ -126,6 +126,7 @@ Route::middleware(['auth', 'role:admin,mahasiswa,pembimbing'])->group(function (
         Route::post('logbook-dokumen', [Mahasiswa\LogbookController::class, 'unggahDokumen'])->name('logbook.dokumen');
         Route::get('progress', Mahasiswa\ProgressController::class)->name('progress');
         Route::get('laporan', [Mahasiswa\LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('laporan/template', [Mahasiswa\LaporanController::class, 'unduhTemplate'])->name('laporan.template');
         Route::post('laporan', [Mahasiswa\LaporanController::class, 'store'])->name('laporan.store');
 
         Route::controller(Mahasiswa\PenilaianController::class)->group(function () {

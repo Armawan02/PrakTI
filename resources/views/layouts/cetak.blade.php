@@ -26,8 +26,8 @@
         table { width: 100%; border-collapse: collapse; }
         .identitas td { padding: 2px 0; vertical-align: top; }
         .identitas td:first-child { width: 34%; color: #4A5565; }
-        .tabel { margin-top: 14px; }
-        .tabel th, .tabel td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+        .tabel { margin-top: 14px; table-layout: fixed; }
+        .tabel th, .tabel td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
         .tabel th { background: #F1F4F8; font-weight: 600; }
         .tabel .angka { text-align: right; white-space: nowrap; }
         .surat-document-info { margin-bottom: 1.25rem; }

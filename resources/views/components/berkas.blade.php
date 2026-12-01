@@ -9,7 +9,7 @@
     </span>
     <span class="pk-file-actions">
         @if ($lihat && $ext === 'PDF')
-            <a href="{{ $href }}{{ str_contains($href, '?') ? '&' : '?' }}lihat=1" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Lihat</a>
+            <a href="{{ $href }}{{ str_contains($href, '?') ? '&' : '?' }}lihat=1" class="btn btn-sm btn-outline-secondary">Lihat</a>
         @endif
         <a href="{{ $href }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>Unduh</a>
         {{ $slot }}

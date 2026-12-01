@@ -14,7 +14,7 @@
                 @if ($logbooks->total() > 0)
                     <div class="dropdown"><button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-box-arrow-up me-1"></i>Ekspor</button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="{{ route('ekspor.logbook.cetak', $pengajuan) }}" target="_blank" rel="noopener"><i class="bi bi-printer me-2"></i>Cetak atau simpan PDF</a></li>
+                            <li><a class="dropdown-item" href="{{ route('ekspor.logbook.cetak', $pengajuan) }}"><i class="bi bi-printer me-2"></i>Cetak atau simpan PDF</a></li>
                             <li><a class="dropdown-item" href="{{ route('ekspor.logbook.csv', $pengajuan) }}"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Unduh Excel (CSV)</a></li>
                         </ul></div>
                 @endif

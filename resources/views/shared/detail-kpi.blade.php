@@ -44,7 +44,7 @@
                     <button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-check2-all me-1"></i>Setujui semua yang menunggu ({{ $menunggu }})</button></form>
             @endif
             @if ($pengajuan->logbooks->isNotEmpty())
-                <a href="{{ route('ekspor.logbook.cetak', $pengajuan) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"><i class="bi bi-printer me-1"></i>Lihat dokumen logbook</a>
+                <a href="{{ route('ekspor.logbook.cetak', $pengajuan) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-printer me-1"></i>Lihat dokumen logbook</a>
                 <a href="{{ route('ekspor.logbook.csv', $pengajuan) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Excel</a>
             @endif
         </div>

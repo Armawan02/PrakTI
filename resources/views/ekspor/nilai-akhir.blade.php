@@ -34,7 +34,16 @@
             <tr><th colspan="4">Predikat</th><th class="angka">{{ $n->predikat }}</th></tr>
         </tfoot>
     </table>
-    @if ($pb?->rincian)
+    @if ($pb?->komponenPembimbingLengkap())
+        <table class="tabel">
+            <thead><tr><th>Rincian nilai dosen pembimbing</th><th class="angka">Nilai</th></tr></thead>
+            <tbody>
+            @foreach (config('prakti.komponen_penilaian_pembimbing') as $field => $label)
+                <tr><td>{{ $label }}</td><td class="angka">{{ $f($pb->{$field}) }}</td></tr>
+            @endforeach
+            </tbody>
+        </table>
+    @elseif ($pb?->rincian)
         <table class="tabel">
             <thead><tr><th>Rincian nilai dosen pembimbing</th><th class="angka">Bobot</th><th class="angka">Nilai</th></tr></thead>
             <tbody>

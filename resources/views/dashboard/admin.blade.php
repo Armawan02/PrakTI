@@ -14,7 +14,7 @@
         <div class="pk-reminder flex-column align-items-start">
             <div class="fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>Perlu ditindaklanjuti</div>
             <div class="d-flex flex-wrap gap-2">
-                @foreach (['pengajuan' => ['Pengajuan menunggu', route('admin.pengajuan.index')], 'surat' => ['Surat balasan', route('admin.verifikasi.index', ['tab' => 'surat'])], 'penempatan' => ['Pilihan penempatan dosen', route('admin.penempatan.index')], 'nilai' => ['Dokumen penilaian & nilai akhir', route('admin.verifikasi.index', ['tab' => 'penilaian'])], 'akun' => ['Akun menunggu aktivasi', route('admin.pengguna.index', ['peran' => 'pembimbing'])]] as $k => [$label, $url])
+                @foreach (['pengajuan' => ['Pengajuan menunggu', route('admin.pengajuan.index')], 'surat' => ['Surat balasan', route('admin.verifikasi.index', ['tab' => 'surat'])], 'penempatan' => ['Pilihan penempatan dosen', route('admin.penempatan.index')], 'laporan' => ['Persetujuan laporan akhir', route('admin.laporan.index')], 'nilai' => ['Dokumen penilaian & nilai akhir', route('admin.verifikasi.index', ['tab' => 'penilaian'])], 'akun' => ['Akun menunggu aktivasi', route('admin.pengguna.index', ['peran' => 'pembimbing'])]] as $k => [$label, $url])
                     @if ($tindakan[$k])<a href="{{ $url }}" class="btn btn-sm btn-outline-primary">{{ $label }} <span class="pk-count-badge">{{ $tindakan[$k] }}</span></a>@endif
                 @endforeach
             </div>

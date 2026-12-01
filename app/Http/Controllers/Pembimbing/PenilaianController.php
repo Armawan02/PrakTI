@@ -37,22 +37,26 @@ class PenilaianController extends Controller
     {
         $this->pastikan($request, $pengajuan);
         $penilaian = $pengajuan->penilaianJenis(Penilaian::PEMBIMBING);
-        if ($penilaian?->status === Penilaian::FINAL) {
+        if ($penilaian?->status === Penilaian::FINAL && $penilaian->komponenPembimbingLengkap()) {
             return back()->with('gagal', 'Nilai sudah ditetapkan dan tidak dapat diubah lagi.');
         }
 
-        $aturan = ['aksi' => ['required', Rule::in(['draf', 'tetapkan'])], 'catatan' => ['nullable', 'string', 'max:2000']];
-        foreach (array_keys(config('prakti.kriteria_pembimbing')) as $k) {
-            $aturan["nilai.{$k}"] = ['required', 'numeric', 'between:0,100'];
+        $aturan = [
+            'aksi' => ['required', Rule::in(['draf', 'tetapkan'])],
+            'catatan' => ['nullable', 'string', 'max:2000'],
+        ];
+        foreach (array_keys(config('prakti.komponen_penilaian_pembimbing')) as $komponen) {
+            $aturan[$komponen] = ['required', 'numeric', 'between:0,100'];
         }
-        $data = $request->validate($aturan, [], collect(config('prakti.kriteria_pembimbing'))->mapWithKeys(fn ($k, $kunci) => ["nilai.{$kunci}" => 'nilai '.strtolower($k['label'])])->all());
+        $data = $request->validate($aturan, [], config('prakti.komponen_penilaian_pembimbing'));
 
-        $rincian = array_map('floatval', $data['nilai']);
+        $komponen = array_map('floatval', array_intersect_key($data, config('prakti.komponen_penilaian_pembimbing')));
         $final = $data['aksi'] === 'tetapkan';
 
         $penilaian = Penilaian::updateOrCreate(['mahasiswa_id' => $pengajuan->mahasiswa_id, 'jenis_penilaian' => Penilaian::PEMBIMBING], [
-            'nilai' => Penilaian::hitungNilaiPembimbing($rincian),
-            'catatan' => Penilaian::bungkusCatatan(['nama_penilai' => $request->user()->name, 'rincian' => $rincian, 'catatan' => $data['catatan'] ?? null]),
+            'nilai' => Penilaian::hitungNilaiTemplatePembimbing($komponen),
+            ...$komponen,
+            'catatan' => Penilaian::bungkusCatatan(['nama_penilai' => $request->user()->name, 'catatan' => $data['catatan'] ?? null]),
             'tanggal_penilaian' => today(),
             'status' => $final ? Penilaian::FINAL : Penilaian::DRAF,
         ]);
@@ -72,6 +76,10 @@ class PenilaianController extends Controller
     private function pastikan(Request $request, PengajuanKpi $pengajuan): void
     {
         BimbinganController::pastikan($request, $pengajuan);
-        abort_unless($pengajuan->laporanTerakhir?->status === LaporanKpi::DISETUJUI, 403, 'Penilaian dapat diberikan setelah laporan mahasiswa disetujui.');
+        $laporan = $pengajuan->laporanTerakhir;
+        abort_unless($pengajuan->status === PengajuanKpi::BERJALAN
+            && $laporan?->status === LaporanKpi::DISETUJUI
+            && $laporan->status_admin === LaporanKpi::ADMIN_DISETUJUI, 403,
+            'Penilaian dapat diberikan setelah laporan mahasiswa disetujui dosen pembimbing dan admin.');
     }
 }

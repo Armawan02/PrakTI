@@ -42,8 +42,14 @@ class LaporanController extends Controller
         abort_unless($pengajuan?->status === PengajuanKpi::BERJALAN, 403, 'Laporan dapat diunggah saat KPI sedang berjalan.');
 
         $terakhir = $pengajuan->laporanTerakhir;
-        if (in_array($terakhir?->status, [LaporanKpi::DISETUJUI, LaporanKpi::MENUNGGU], true)) {
-            return back()->with('info', $terakhir->status === LaporanKpi::DISETUJUI ? 'Laporan Anda sudah disetujui.' : 'Laporan versi terakhir masih diperiksa pembimbing.');
+        if ($terakhir?->status === LaporanKpi::MENUNGGU) {
+            return back()->with('info', 'Laporan versi terakhir masih diperiksa dosen pembimbing.');
+        }
+        if ($terakhir?->status === LaporanKpi::DISETUJUI && $terakhir->status_admin === LaporanKpi::ADMIN_MENUNGGU) {
+            return back()->with('info', 'Laporan versi terakhir telah disetujui dosen dan sedang diperiksa admin.');
+        }
+        if ($terakhir?->status === LaporanKpi::DISETUJUI && $terakhir->status_admin === LaporanKpi::ADMIN_DISETUJUI) {
+            return back()->with('info', 'Laporan Anda telah disetujui dosen pembimbing dan admin.');
         }
 
         $request->validate(['laporan' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:20480']]);

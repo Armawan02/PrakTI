@@ -62,14 +62,16 @@ Route::middleware(['auth', 'role:admin,mahasiswa,pembimbing'])->group(function (
             Route::get('pengajuan', 'index')->name('pengajuan.index');
             Route::get('pengajuan/{pengajuan}', 'show')->name('pengajuan.show');
             Route::patch('pengajuan/{pengajuan}/verifikasi', 'verifikasi')->name('pengajuan.verifikasi');
-        Route::get('pengajuan/{pengajuan}/surat-permohonan', [SuratPermohonanController::class, 'editAdmin'])->name('pengajuan.surat.edit');
-        Route::get('pengajuan/{pengajuan}/surat-permohonan/lihat', [SuratPermohonanController::class, 'lihatAdmin'])->name('pengajuan.surat.lihat');
-        Route::get('pengajuan/{pengajuan}/surat-permohonan/unduh', [SuratPermohonanController::class, 'unduhAdmin'])->name('pengajuan.surat.unduh');
-        Route::put('pengajuan/{pengajuan}/surat-permohonan', [SuratPermohonanController::class, 'updateAdmin'])->name('pengajuan.surat.update');
+            Route::get('pengajuan/{pengajuan}/surat-permohonan', [SuratPermohonanController::class, 'editAdmin'])->name('pengajuan.surat.edit');
+            Route::get('pengajuan/{pengajuan}/surat-permohonan/lihat', [SuratPermohonanController::class, 'lihatAdmin'])->name('pengajuan.surat.lihat');
+            Route::get('pengajuan/{pengajuan}/surat-permohonan/unduh', [SuratPermohonanController::class, 'unduhAdmin'])->name('pengajuan.surat.unduh');
+            Route::put('pengajuan/{pengajuan}/surat-permohonan', [SuratPermohonanController::class, 'updateAdmin'])->name('pengajuan.surat.update');
         });
 
         Route::get('verifikasi-dokumen', [Admin\VerifikasiDokumenController::class, 'index'])->name('verifikasi.index');
         Route::patch('verifikasi-dokumen/{dokumen}', [Admin\VerifikasiDokumenController::class, 'update'])->name('verifikasi.update');
+        Route::get('laporan-akhir', [Admin\LaporanController::class, 'index'])->name('laporan.index');
+        Route::patch('laporan-akhir/{laporan}', [Admin\LaporanController::class, 'update'])->name('laporan.update');
         Route::post('pengajuan/{pengajuan}/dokumen', [Admin\DokumenController::class, 'store'])->name('pengajuan.dokumen.store');
         Route::put('dokumen/{dokumen}', [Admin\DokumenController::class, 'update'])->name('dokumen.update');
         Route::delete('dokumen/{dokumen}', [Admin\DokumenController::class, 'destroy'])->name('dokumen.destroy');
@@ -131,8 +133,16 @@ Route::middleware(['auth', 'role:admin,mahasiswa,pembimbing'])->group(function (
 
         Route::controller(Mahasiswa\PenilaianController::class)->group(function () {
             Route::get('penilaian', 'index')->name('penilaian.index');
-            Route::post('penilaian', 'eksternal')->name('penilaian.eksternal');
+            Route::get('penilaian/dosen-pembimbing/cetak', 'cetakDosenPembimbing')->name('penilaian.dosen-pembimbing.cetak');
+            Route::post('penilaian/dosen-pembimbing/dokumen', 'unggahDokumenPembimbing')->name('penilaian.dosen-pembimbing.unggah');
+            Route::get('penilaian/dosen-penguji/template', 'cetakTemplatePenguji')->name('penilaian.dosen-penguji.template');
+            Route::post('penilaian/dosen-penguji/dokumen', 'unggahDokumenPenguji')->name('penilaian.dosen-penguji.unggah');
+            Route::post('penilaian/dosen-penguji', 'simpanNilaiPenguji')->name('penilaian.dosen-penguji.simpan');
+            Route::get('penilaian/pembimbing-lapangan/template', 'cetakTemplateLapangan')->name('penilaian.pembimbing-lapangan.template');
+            Route::post('penilaian/pembimbing-lapangan/dokumen', 'unggahDokumenLapangan')->name('penilaian.pembimbing-lapangan.unggah');
+            Route::post('penilaian/pembimbing-lapangan', 'simpanNilaiLapangan')->name('penilaian.pembimbing-lapangan.simpan');
             Route::get('rekapitulasi-nilai', 'nilai')->name('nilai.index');
+            Route::get('rekapitulasi-nilai/cetak', 'cetakRekapitulasi')->name('nilai.cetak');
             Route::post('rekapitulasi-nilai', 'unggahNilaiAkhir')->name('nilai.unggah');
         });
     });

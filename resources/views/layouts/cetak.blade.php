@@ -49,6 +49,7 @@
             tr { page-break-inside: avoid; }
         }
     </style>
+    @yield('style')
 </head>
 <body>
 <div class="toolbar">

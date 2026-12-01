@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Template logbook, laporan, dan penilaian tersimpan sebagai berkas privat.
+ * Template logbook dan laporan tersimpan sebagai berkas privat.
  * Surat permohonan KPI dibuat melalui SuratPermohonanGenerator dari template resmi di resources/templates.
  */
 class Template
@@ -15,7 +15,6 @@ class Template
     public const JENIS = [
         'logbook' => 'Template logbook KPI',
         'laporan' => 'Template laporan KPI',
-        'penilaian' => 'Template penilaian penguji & pembimbing lapangan',
     ];
 
     public static function daftar(string $jenis): Collection

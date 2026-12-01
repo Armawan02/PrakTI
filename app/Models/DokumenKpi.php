@@ -19,6 +19,7 @@ class DokumenKpi extends Model
         'proposal' => 'Proposal KPI',
         'surat_balasan' => 'Surat balasan instansi',
         'logbook' => 'Logbook bertanda tangan',
+        'penilaian_pembimbing' => 'Dokumen penilaian dosen pembimbing',
         'penilaian_penguji' => 'Dokumen penilaian dosen penguji',
         'penilaian_lapangan' => 'Dokumen penilaian pembimbing lapangan',
         'nilai_akhir' => 'Dokumen nilai akhir bertanda tangan',
@@ -26,7 +27,7 @@ class DokumenKpi extends Model
     ];
 
     /** Jenis yang diperiksa admin. Jenis lain berstatus "tersimpan". */
-    public const PERLU_VERIFIKASI = ['surat_balasan', 'penilaian_penguji', 'penilaian_lapangan', 'nilai_akhir'];
+    public const PERLU_VERIFIKASI = ['surat_balasan', 'penilaian_pembimbing', 'penilaian_penguji', 'penilaian_lapangan', 'nilai_akhir'];
 
     protected $table = 'dokumen_kpi';
 

@@ -15,14 +15,26 @@ class LaporanKpi extends Model
     public const MENUNGGU = 'menunggu';
     public const REVISI = 'revisi';
     public const DISETUJUI = 'disetujui';
+    public const ADMIN_MENUNGGU = 'menunggu';
+    public const ADMIN_REVISI = 'revisi';
+    public const ADMIN_DISETUJUI = 'disetujui';
 
     protected $table = 'laporan_kpi';
 
-    protected $fillable = ['mahasiswa_id', 'nama_file', 'path_file', 'versi', 'status', 'komentar_dosen', 'halaman_revisi', 'tanggal_upload', 'diperiksa_at'];
+    protected $fillable = [
+        'mahasiswa_id', 'nama_file', 'path_file', 'versi', 'status', 'status_admin',
+        'komentar_dosen', 'komentar_admin', 'halaman_revisi', 'tanggal_upload', 'diperiksa_at', 'admin_diperiksa_at',
+    ];
 
     protected function casts(): array
     {
-        return ['mahasiswa_id' => 'integer', 'halaman_revisi' => 'array', 'tanggal_upload' => 'datetime', 'diperiksa_at' => 'datetime'];
+        return [
+            'mahasiswa_id' => 'integer',
+            'halaman_revisi' => 'array',
+            'tanggal_upload' => 'datetime',
+            'diperiksa_at' => 'datetime',
+            'admin_diperiksa_at' => 'datetime',
+        ];
     }
 
     public function mahasiswa(): BelongsTo { return $this->belongsTo(Mahasiswa::class); }

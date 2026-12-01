@@ -128,14 +128,18 @@ class PengajuanKpi extends Model
         $laporan = $this->laporanTerakhir;
         $nilai = $this->nilaiAkhir;
         $suratOk = $this->suratBalasanTerverifikasi();
+        $laporanDisetujui = $laporan?->status === LaporanKpi::DISETUJUI
+            && $laporan->status_admin === LaporanKpi::ADMIN_DISETUJUI;
+        $laporanPerluRevisi = $laporan?->status === LaporanKpi::REVISI
+            || $laporan?->status_admin === LaporanKpi::ADMIN_REVISI;
 
         $langkah = [
             'Pengajuan KPI' => match ($this->status) { self::DIAJUKAN => 'current', self::REVISI => 'failed', default => 'done' },
             'Surat balasan' => $suratOk ? 'done' : ($this->status === self::DISETUJUI ? 'current' : ''),
             'Penempatan dosen' => $this->kelompok && $this->pembimbing ? 'done' : ($suratOk ? 'current' : ''),
             'Logbook harian' => $laporan ? 'done' : ($this->status === self::BERJALAN ? 'current' : ''),
-            'Laporan KPI' => $laporan?->status === LaporanKpi::DISETUJUI ? 'done' : ($laporan ? 'current' : ''),
-            'Penilaian' => $nilai ? 'done' : ($laporan?->status === LaporanKpi::DISETUJUI ? 'current' : ''),
+            'Laporan KPI' => $laporanPerluRevisi ? 'failed' : ($laporanDisetujui ? 'done' : ($laporan ? 'current' : '')),
+            'Penilaian' => $nilai ? 'done' : ($laporanDisetujui ? 'current' : ''),
             'Nilai akhir' => $nilai?->status === NilaiAkhir::DIVERIFIKASI ? 'done' : ($nilai ? 'current' : ''),
             'Selesai' => $this->status === self::SELESAI ? 'done' : '',
         ];

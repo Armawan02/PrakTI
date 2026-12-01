@@ -235,17 +235,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-  /* Penilaian pembimbing: hitung nilai tertimbang secara langsung */
+  /* Pratinjau nilai rata-rata komponen penilaian pembimbing */
   document.querySelectorAll('[data-hitung-nilai]').forEach((form) => {
     const hasil = form.querySelector('[data-hasil]');
     const hitung = () => {
       let total = 0;
       let lengkap = true;
-      form.querySelectorAll('[data-bobot]').forEach((i) => {
+      const inputs = form.querySelectorAll('[data-nilai-komponen]');
+      inputs.forEach((i) => {
         if (i.value === '') lengkap = false;
-        total += (parseFloat(i.value) || 0) * parseFloat(i.dataset.bobot) / 100;
+        total += parseFloat(i.value) || 0;
       });
-      hasil.textContent = lengkap ? total.toFixed(2).replace('.', ',') : '–';
+      hasil.textContent = lengkap && inputs.length === 3 ? (total / 3).toFixed(2).replace('.', ',') : '–';
     };
     form.addEventListener('input', hitung);
     hitung();

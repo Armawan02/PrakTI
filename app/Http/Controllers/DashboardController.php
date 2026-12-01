@@ -10,6 +10,7 @@ use App\Models\Logbook;
 use App\Models\Mahasiswa;
 use App\Models\PengajuanKpi;
 use App\Models\PenempatanDosen;
+use App\Models\Penilaian;
 use App\Models\TempatKpi;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -42,7 +43,9 @@ class DashboardController extends Controller
                 'pengajuan' => $statusKpi[PengajuanKpi::DIAJUKAN] ?? 0,
                 'surat' => DokumenKpi::where('jenis_dokumen', 'surat_balasan')->where('status_verifikasi', DokumenKpi::MENUNGGU)->count(),
                 'penempatan' => PenempatanDosen::where('status', PenempatanDosen::DIAJUKAN)->count(),
-                'nilai' => DokumenKpi::whereIn('jenis_dokumen', ['penilaian_penguji', 'penilaian_lapangan', 'nilai_akhir'])->where('status_verifikasi', DokumenKpi::MENUNGGU)->count(),
+                'laporan' => LaporanKpi::whereIn('id', LaporanKpi::selectRaw('MAX(id)')->groupBy('mahasiswa_id'))
+                    ->where('status', LaporanKpi::DISETUJUI)->where('status_admin', LaporanKpi::ADMIN_MENUNGGU)->count(),
+                'nilai' => DokumenKpi::whereIn('jenis_dokumen', ['penilaian_pembimbing', 'penilaian_penguji', 'penilaian_lapangan', 'nilai_akhir'])->where('status_verifikasi', DokumenKpi::MENUNGGU)->count(),
                 'akun' => User::where('status', User::MENUNGGU)->count(),
             ],
             'statusKpi' => [
@@ -128,6 +131,9 @@ class DashboardController extends Controller
     {
         $surat = $p->dokumenTerakhir('surat_balasan');
         $laporan = $p->laporanTerakhir;
+        $penilaianPembimbing = $p->penilaianJenis(Penilaian::PEMBIMBING);
+        $penilaianPembimbingSiap = $penilaianPembimbing?->status === Penilaian::FINAL
+            && $penilaianPembimbing->komponenPembimbingLengkap();
 
         return match (true) {
             $p->status === PengajuanKpi::REVISI => ['Perbaiki pengajuan sesuai catatan admin.', route('mahasiswa.pengajuan.edit', $p), 'Perbaiki pengajuan'],
@@ -136,7 +142,10 @@ class DashboardController extends Controller
             $p->status === PengajuanKpi::DISETUJUI && $surat->status_verifikasi === DokumenKpi::MENUNGGU => ['Surat balasan sedang diverifikasi admin.', null, null],
             $p->status === PengajuanKpi::DISETUJUI => ['Surat balasan terverifikasi. Tunggu admin menempatkan Anda di kelompok KPI.', null, null],
             $p->status === PengajuanKpi::BERJALAN && $laporan?->status === LaporanKpi::REVISI => ['Laporan perlu direvisi. Lihat bagian yang ditandai pembimbing.', route('mahasiswa.laporan.index'), 'Buka laporan'],
-            $p->status === PengajuanKpi::BERJALAN && $laporan?->status === LaporanKpi::DISETUJUI && ! $p->nilaiAkhir => ['Laporan disetujui. Isi nilai dosen penguji dan pembimbing lapangan.', route('mahasiswa.penilaian.index'), 'Buka penilaian'],
+            $p->status === PengajuanKpi::BERJALAN && $laporan?->status === LaporanKpi::DISETUJUI && $laporan->status_admin === LaporanKpi::ADMIN_REVISI => ['Laporan perlu diperbaiki sesuai catatan admin.', route('mahasiswa.laporan.index'), 'Buka laporan'],
+            $p->status === PengajuanKpi::BERJALAN && $laporan?->status === LaporanKpi::DISETUJUI && $laporan->status_admin === LaporanKpi::ADMIN_MENUNGGU => ['Laporan disetujui dosen pembimbing dan menunggu persetujuan admin.', null, null],
+            $p->status === PengajuanKpi::BERJALAN && $laporan?->status === LaporanKpi::DISETUJUI && $laporan->status_admin === LaporanKpi::ADMIN_DISETUJUI && ! $penilaianPembimbingSiap => ['Laporan disetujui dosen dan admin. Dosen pembimbing akan menetapkan nilai.', route('mahasiswa.penilaian.index'), 'Lihat penilaian'],
+            $p->status === PengajuanKpi::BERJALAN && $laporan?->status === LaporanKpi::DISETUJUI && $laporan->status_admin === LaporanKpi::ADMIN_DISETUJUI && ! $p->nilaiAkhir => ['Laporan disetujui dosen dan admin. Lengkapi nilai penguji dan pembimbing lapangan.', route('mahasiswa.penilaian.index'), 'Buka penilaian'],
             $p->status === PengajuanKpi::BERJALAN && $p->nilaiAkhir => ['Nilai akhir tersedia. Cetak dokumen nilai akhir, mintakan tanda tangan, lalu unggah kembali.', route('mahasiswa.nilai.index'), 'Rekapitulasi nilai'],
             $p->status === PengajuanKpi::BERJALAN => ['Isi logbook setiap hari kerja dan unggah laporan KPI saat sudah siap.', route('mahasiswa.logbook.index'), 'Buka logbook'],
             default => null,

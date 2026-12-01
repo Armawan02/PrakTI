@@ -37,8 +37,8 @@ class NilaiAkhir extends Model
 
         return array_keys(array_filter([
             'nilai dosen pembimbing (belum ditetapkan)' => ($p[Penilaian::PEMBIMBING]->status ?? null) !== Penilaian::FINAL,
-            'nilai dosen penguji' => ! isset($p[Penilaian::PENGUJI]),
-            'nilai pembimbing lapangan' => ! isset($p[Penilaian::LAPANGAN]),
+            'nilai dosen penguji' => ! in_array($p[Penilaian::PENGUJI]->status ?? null, [Penilaian::DIINPUT, Penilaian::DIVERIFIKASI], true),
+            'nilai pembimbing lapangan' => ! in_array($p[Penilaian::LAPANGAN]->status ?? null, [Penilaian::DIINPUT, Penilaian::DIVERIFIKASI], true),
         ]));
     }
 

@@ -52,8 +52,10 @@
                         </div>
                     </form>
                 </section>
-            @elseif ($laporan->status === 'disetujui')
-                <div class="alert alert-success">Laporan sudah disetujui. <a href="{{ route('pembimbing.penilaian.edit', $pengajuan) }}" class="alert-link">Input nilai</a></div>
+            @elseif ($laporan->status === \App\Models\LaporanKpi::DISETUJUI && $laporan->status_admin === \App\Models\LaporanKpi::ADMIN_DISETUJUI)
+                <div class="alert alert-success">Laporan disetujui dosen dan admin. <a href="{{ route('pembimbing.penilaian.edit', $pengajuan) }}" class="alert-link">Input nilai</a></div>
+            @elseif ($laporan->status === \App\Models\LaporanKpi::DISETUJUI)
+                <div class="alert alert-info">Laporan sudah disetujui dosen pembimbing dan menunggu persetujuan admin sebelum penilaian.</div>
             @endif
         </div>
     </div>

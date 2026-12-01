@@ -423,6 +423,11 @@ class PenilaianDosenPembimbingTest extends TestCase
             'dokumen_penguji' => UploadedFile::fake()->create('penilaian-penguji-revisi.pdf', 1, 'application/pdf'),
         ])->assertRedirect();
 
+        $this->actingAs($student)
+            ->get(route('mahasiswa.penilaian.index'))
+            ->assertOk()
+            ->assertSee('name="nilai_penguji"', false);
+
         $dokumenPengujiRevisi = DokumenKpi::query()
             ->where('mahasiswa_id', $pengajuan->mahasiswa_id)
             ->where('jenis_dokumen', 'penilaian_penguji')
@@ -464,6 +469,63 @@ class PenilaianDosenPembimbingTest extends TestCase
             'mahasiswa_id' => $pengajuan->mahasiswa_id,
             'jenis_penilaian' => Penilaian::PENGUJI,
             'status' => Penilaian::DIVERIFIKASI,
+        ]);
+    }
+
+    public function test_student_can_reenter_a_revised_score_without_reuploading_other_assessments(): void
+    {
+        Storage::fake('local');
+        [$student, $supervisor, $pengajuan] = $this->createAssignedStudent();
+
+        $this->actingAs($supervisor)->put(route('pembimbing.penilaian.update', $pengajuan), [
+            'aksi' => 'tetapkan',
+            'nilai_pelaksanaan_kpi' => 85,
+            'nilai_laporan' => 80,
+            'nilai_presentasi' => 60,
+        ])->assertRedirect(route('pembimbing.penilaian.index'));
+
+        Penilaian::query()->create([
+            'mahasiswa_id' => $pengajuan->mahasiswa_id,
+            'jenis_penilaian' => Penilaian::PENGUJI,
+            'nilai' => 90,
+            'tanggal_penilaian' => today(),
+            'status' => Penilaian::DIINPUT,
+        ]);
+        $this->actingAs($student)->post(route('mahasiswa.penilaian.dosen-penguji.unggah'), [
+            'dokumen_penguji' => UploadedFile::fake()->create('penilaian-penguji.pdf', 1, 'application/pdf'),
+        ])->assertRedirect();
+
+        $admin = $this->createUser(User::ADMIN, 'admin');
+        $dokumenPenguji = DokumenKpi::query()
+            ->where('mahasiswa_id', $pengajuan->mahasiswa_id)
+            ->where('jenis_dokumen', 'penilaian_penguji')
+            ->firstOrFail();
+        $this->actingAs($admin)
+            ->patch(route('admin.verifikasi.update', $dokumenPenguji), [
+                'keputusan' => DokumenKpi::REVISI,
+                'catatan' => 'Unggah ulang dokumen yang ditandatangani.',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($student)->post(route('mahasiswa.penilaian.dosen-penguji.unggah'), [
+            'dokumen_penguji' => UploadedFile::fake()->create('penilaian-penguji-revisi.pdf', 1, 'application/pdf'),
+        ])->assertRedirect();
+
+        $this->actingAs($student)
+            ->get(route('mahasiswa.penilaian.index'))
+            ->assertOk()
+            ->assertSee('name="nilai_penguji"', false);
+
+        $this->actingAs($student)->post(route('mahasiswa.penilaian.dosen-penguji.simpan'), [
+            'nama_penguji' => 'Dosen Penguji',
+            'nilai_penguji' => 92,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('penilaian', [
+            'mahasiswa_id' => $pengajuan->mahasiswa_id,
+            'jenis_penilaian' => Penilaian::PENGUJI,
+            'nilai' => 92,
+            'status' => Penilaian::DIINPUT,
         ]);
     }
 

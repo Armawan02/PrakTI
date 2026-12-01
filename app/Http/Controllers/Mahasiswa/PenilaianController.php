@@ -143,10 +143,12 @@ class PenilaianController extends Controller
     private function simpanNilaiEksternal(Request $request, string $jenis)
     {
         $pengajuan = $this->pengajuan($request);
+        $penilaianSaatIni = $pengajuan?->penilaianJenis($jenis);
         abort_unless($pengajuan && $pengajuan->status === PengajuanKpi::BERJALAN
             && $this->penilaianPembimbingTersedia($pengajuan)
-            && $this->seluruhDokumenPenilaianTerunggah($pengajuan), 403,
-            'Unggah ketiga dokumen bertanda tangan sebelum memasukkan nilai penguji dan pembimbing lapangan.');
+            && ($this->seluruhDokumenPenilaianTerunggah($pengajuan)
+                || $penilaianSaatIni?->status === Penilaian::REVISI), 403,
+            'Unggah ketiga dokumen bertanda tangan sebelum memasukkan nilai baru.');
 
         $isPenguji = $jenis === Penilaian::PENGUJI;
         $nama = $isPenguji ? 'nama_penguji' : 'nama_pembimbing_lapangan';
@@ -158,7 +160,6 @@ class PenilaianController extends Controller
         abort_unless($dokumen?->status_verifikasi === DokumenKpi::MENUNGGU, 403,
             'Unggah dokumen penilaian bertanda tangan sebelum memasukkan nilai.');
 
-        $penilaianSaatIni = $pengajuan->penilaianJenis($jenis);
         if ($penilaianSaatIni && $penilaianSaatIni->status !== Penilaian::REVISI) {
             return back()->with('info', 'Nilai sudah dimasukkan dan menunggu verifikasi dokumen.');
         }
@@ -228,7 +229,8 @@ class PenilaianController extends Controller
 
         return $p->status === PengajuanKpi::BERJALAN
             && $this->penilaianPembimbingTersedia($p)
-            && $this->seluruhDokumenPenilaianTerunggah($p)
+            && ($this->seluruhDokumenPenilaianTerunggah($p)
+                || $penilaian?->status === Penilaian::REVISI)
             && $dokumen?->status_verifikasi === DokumenKpi::MENUNGGU
             && (! $penilaian || $penilaian->status === Penilaian::REVISI);
     }

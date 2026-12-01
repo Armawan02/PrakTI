@@ -7,6 +7,7 @@ use App\Models\AktivitasSistem;
 use App\Models\LaporanKpi;
 use App\Models\Notifikasi;
 use App\Models\PengajuanKpi;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -89,10 +90,16 @@ class LaporanController extends Controller
         AktivitasSistem::catat("Laporan versi {$laporan->versi} ".($ok ? 'disetujui' : 'perlu direvisi'), 'laporan', $laporan->mahasiswa_id,
             $ok ? null : "{$laporan->tanda_terbuka} bagian ditandai");
         Notifikasi::kirim($pengajuan->mahasiswa, $ok ? 'Laporan KPI disetujui' : 'Laporan KPI perlu direvisi', $ok
-            ? "Laporan versi {$laporan->versi} disetujui. Langkah berikutnya adalah penilaian."
+            ? "Laporan versi {$laporan->versi} disetujui dan menunggu persetujuan admin."
             : "{$request->user()->name} menandai {$laporan->tanda_terbuka} bagian laporan versi {$laporan->versi} yang perlu diperbaiki.", 'laporan', $laporan->id);
+        if ($ok) {
+            Notifikasi::kirim(User::where('role', User::ADMIN)->get(), 'Laporan KPI menunggu persetujuan admin',
+                "{$pengajuan->mahasiswa->nama_lengkap} memiliki laporan versi {$laporan->versi} yang telah disetujui dosen pembimbing.", 'laporan', $laporan->id);
+        }
 
-        return redirect()->route('pembimbing.bimbingan.show', $pengajuan)->with('sukses', $ok ? 'Laporan disetujui. Anda dapat memberikan penilaian.' : 'Catatan revisi terkirim ke mahasiswa.');
+        return redirect()->route('pembimbing.bimbingan.show', $pengajuan)->with('sukses', $ok
+            ? 'Laporan disetujui. Laporan akan dinilai admin sebelum penilaian dapat diberikan.'
+            : 'Catatan revisi terkirim ke mahasiswa.');
     }
 
     private function pengajuan(Request $request, LaporanKpi $laporan): PengajuanKpi

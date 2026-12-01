@@ -35,7 +35,7 @@
         <div class="pk-stats pk-stats--4 mb-4">
             <x-kartu ikon="bi-send" label="Pengajuan KPI" :nilai="$pengajuan->nama_instansi" :ket="'Diajukan '.$pengajuan->tanggal_pengajuan->translatedFormat('d M Y')" :href="route('mahasiswa.pengajuan.index')" />
             <x-kartu ikon="bi-journal-text" label="Logbook harian" :nilai="$pengajuan->logbooks_count" ket="Hari kegiatan tercatat" warna="green" :href="route('mahasiswa.logbook.index')" />
-            <x-kartu ikon="bi-file-earmark-richtext" label="Laporan KPI" :nilai="$pengajuan->laporan_count ? 'Versi '.$pengajuan->laporanTerakhir->versi : 'Belum ada'" :ket="$pengajuan->laporanTerakhir ? ucfirst($pengajuan->laporanTerakhir->status) : 'Belum diunggah'" warna="ink" :href="route('mahasiswa.laporan.index')" />
+            <x-kartu ikon="bi-file-earmark-richtext" label="Laporan KPI" :nilai="$pengajuan->laporan_count ? 'Versi '.$pengajuan->laporanTerakhir->versi : 'Belum ada'" :ket="$pengajuan->laporanTerakhir?->status === \App\Models\LaporanKpi::DISETUJUI ? ($pengajuan->laporanTerakhir->status_admin === \App\Models\LaporanKpi::ADMIN_DISETUJUI ? 'Disetujui dosen dan admin' : ($pengajuan->laporanTerakhir->status_admin === \App\Models\LaporanKpi::ADMIN_REVISI ? 'Perlu perbaikan admin' : 'Menunggu persetujuan admin')) : ($pengajuan->laporanTerakhir ? ucfirst($pengajuan->laporanTerakhir->status) : 'Belum diunggah')" warna="ink" :href="route('mahasiswa.laporan.index')" />
             <x-kartu ikon="bi-award" label="Nilai akhir" :nilai="$pengajuan->nilaiAkhir ? number_format($pengajuan->nilaiAkhir->nilai_akhir, 2, ',', '.') : '–'" :ket="$pengajuan->nilaiAkhir ? 'Predikat '.$pengajuan->nilaiAkhir->predikat : 'Belum tersedia'" warna="gold" :href="route('mahasiswa.nilai.index')" />
         </div>
 

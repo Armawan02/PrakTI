@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * SDD Tabel 3.13: satu baris per jenis penilaian per mahasiswa.
- * Kolom catatan menyimpan JSON: nama_penilai, rincian (kriteria dosen pembimbing), dan catatan teks.
+ * Kolom catatan menyimpan JSON nama penilai dan catatan; nilai pembimbing memakai kolom komponen.
  */
 class Penilaian extends Model
 {
     public const PEMBIMBING = 'dosen_pembimbing';
+
     public const PENGUJI = 'dosen_penguji';
+
     public const LAPANGAN = 'pembimbing_lapangan';
 
     public const JENIS = [
@@ -22,20 +24,45 @@ class Penilaian extends Model
     ];
 
     public const DRAF = 'draf';
+
     public const FINAL = 'final';               // nilai dosen pembimbing yang sudah ditetapkan
+
     public const DIINPUT = 'diinput';           // nilai eksternal menunggu verifikasi dokumen
+
+    public const REVISI = 'revisi';
+
     public const DIVERIFIKASI = 'diverifikasi';
 
     protected $table = 'penilaian';
 
-    protected $fillable = ['mahasiswa_id', 'jenis_penilaian', 'nilai', 'catatan', 'tanggal_penilaian', 'status'];
+    protected $fillable = [
+        'mahasiswa_id', 'jenis_penilaian', 'nilai', 'nilai_pelaksanaan_kpi', 'nilai_laporan',
+        'nilai_presentasi', 'catatan', 'tanggal_penilaian', 'status',
+    ];
 
     protected function casts(): array
     {
-        return ['mahasiswa_id' => 'integer', 'nilai' => 'float', 'tanggal_penilaian' => 'date'];
+        return [
+            'mahasiswa_id' => 'integer',
+            'nilai' => 'float',
+            'nilai_pelaksanaan_kpi' => 'float',
+            'nilai_laporan' => 'float',
+            'nilai_presentasi' => 'float',
+            'tanggal_penilaian' => 'date',
+        ];
     }
 
-    public function mahasiswa(): BelongsTo { return $this->belongsTo(Mahasiswa::class); }
+    public function mahasiswa(): BelongsTo
+    {
+        return $this->belongsTo(Mahasiswa::class);
+    }
+
+    public function komponenPembimbingLengkap(): bool
+    {
+        return $this->nilai_pelaksanaan_kpi !== null
+            && $this->nilai_laporan !== null
+            && $this->nilai_presentasi !== null;
+    }
 
     public function getDataAttribute(): array
     {
@@ -44,9 +71,20 @@ class Penilaian extends Model
         return is_array($data) ? $data : ['catatan' => $this->catatan];
     }
 
-    public function getNamaPenilaiAttribute(): ?string { return $this->data['nama_penilai'] ?? null; }
-    public function getRincianAttribute(): array { return $this->data['rincian'] ?? []; }
-    public function getCatatanTeksAttribute(): ?string { return $this->data['catatan'] ?? null; }
+    public function getNamaPenilaiAttribute(): ?string
+    {
+        return $this->data['nama_penilai'] ?? null;
+    }
+
+    public function getRincianAttribute(): array
+    {
+        return $this->data['rincian'] ?? [];
+    }
+
+    public function getCatatanTeksAttribute(): ?string
+    {
+        return $this->data['catatan'] ?? null;
+    }
 
     public static function bungkusCatatan(array $data): string
     {
@@ -63,11 +101,30 @@ class Penilaian extends Model
         return round($total, 2);
     }
 
+    /**
+     * Nilai dosen pembimbing sesuai template resmi: rata-rata tiga komponen.
+     *
+     * @param  array{nilai_pelaksanaan_kpi: float, nilai_laporan: float, nilai_presentasi: float}  $komponen
+     */
+    public static function hitungNilaiTemplatePembimbing(array $komponen): float
+    {
+        return round(array_sum($komponen) / 3, 2);
+    }
+
+    public static function predikatPembimbing(float $nilai): string
+    {
+        return self::predikat($nilai);
+    }
+
     public static function predikat(float $nilai): string
     {
-        foreach (config('prakti.skala_huruf') as $batas => $huruf) {
-            if ($nilai >= $batas) {
-                return $huruf;
+        foreach (config('prakti.skala_huruf') as $aturan) {
+            $memenuhiBatas = $aturan['operator'] === '>'
+                ? $nilai > $aturan['batas']
+                : $nilai >= $aturan['batas'];
+
+            if ($memenuhiBatas) {
+                return $aturan['huruf'];
             }
         }
 

@@ -13,6 +13,7 @@
                 ['admin.pengajuan.index', 'admin.pengajuan.*', 'bi-inbox', 'Pengajuan KPI', \App\Models\PengajuanKpi::where('status', 'diajukan')->count()],
                 ['admin.penempatan.index', 'admin.penempatan.*', 'bi-person-workspace', 'Penempatan dosen', \App\Models\PenempatanDosen::where('status', 'diajukan')->count()],
                 ['admin.monitoring', 'admin.monitoring', 'bi-activity', 'Monitoring KPI'],
+                ['admin.laporan.index', 'admin.laporan.*', 'bi-file-earmark-check', 'Persetujuan laporan', \App\Models\LaporanKpi::whereIn('id', \App\Models\LaporanKpi::selectRaw('MAX(id)')->groupBy('mahasiswa_id'))->where('status', 'disetujui')->where('status_admin', 'menunggu')->count()],
                 ['admin.verifikasi.index', 'admin.verifikasi.*', 'bi-folder-check', 'Dokumen', \App\Models\DokumenKpi::where('status_verifikasi', 'menunggu')->count()],
             ],
             'Penilaian' => [

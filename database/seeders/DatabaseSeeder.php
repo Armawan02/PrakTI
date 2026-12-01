@@ -67,7 +67,7 @@ class DatabaseSeeder extends Seeder
         ]))->all();
 
         // ---------- Template (berkas di storage, tanpa tabel) ----------
-        foreach (['surat_permohonan' => 'Template_Surat_Permohonan_KPI.pdf', 'logbook' => 'Format_Logbook_KPI.pdf', 'laporan' => 'Template_Laporan_KPI.pdf', 'penilaian' => 'Form_Penilaian_Penguji_dan_Lapangan.pdf'] as $jenis => $nama) {
+        foreach (['surat_permohonan' => 'Template_Surat_Permohonan_KPI.pdf', 'logbook' => 'Format_Logbook_KPI.pdf', 'laporan' => 'Template_Laporan_KPI.pdf'] as $jenis => $nama) {
             Storage::disk('local')->put("template/{$jenis}/{$nama}", $this->pdf([str_replace('_', ' ', pathinfo($nama, PATHINFO_FILENAME)), 'Template simulasi. Ganti dengan template resmi program studi.']));
         }
 

@@ -22,6 +22,11 @@
                     <p class="small text-secondary mb-3">Unduh dokumen, cetak, mintakan tanda tangan, lalu unggah kembali hasil pindainya.</p>
                     @if (! $na)<p class="text-secondary mb-0">Dokumen tersedia setelah ketiga nilai lengkap.</p>
                     @else
+                        @if ($dokumenPenilaianLengkap)
+                            <a href="{{ route('mahasiswa.nilai.cetak') }}" target="_blank" rel="noopener" class="btn btn-outline-secondary w-100 mb-3"><i class="bi bi-printer me-1"></i>Cetak / Simpan PDF Rekapitulasi Penilaian KP</a>
+                        @else
+                            <div class="alert alert-info">Template rekapitulasi siap diekspor setelah dokumen bertanda tangan dosen pembimbing, dosen penguji, dan pembimbing lapangan diunggah.</div>
+                        @endif
                         <a href="{{ route('ekspor.nilai-akhir', $pengajuan) }}" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 mb-3"><i class="bi bi-printer me-1"></i>Unduh / cetak dokumen nilai akhir</a>
                         @if ($dok)
                             <x-berkas :href="route('dokumen.unduh', $dok)" :nama="$dok->nama_file" :ukuran="$dok->ukuran_format" :lihat="true" class="mb-2" />

@@ -28,17 +28,22 @@ return [
         'penguasaan' => ['label' => 'Penguasaan pekerjaan dan materi KPI', 'bobot' => 20],
     ],
 
-    // Konversi nilai angka ke huruf: batas bawah => huruf (urut dari terbesar)
+    'komponen_penilaian_pembimbing' => [
+        'nilai_pelaksanaan_kpi' => 'Nilai Pelaksanaan KPI',
+        'nilai_laporan' => 'Nilai Laporan',
+        'nilai_presentasi' => 'Nilai Presentasi',
+    ],
+
+    // Aturan konversi nilai ke huruf, urut dari batas tertinggi.
     'skala_huruf' => [
-        85 => 'A',
-        80 => 'A-',
-        75 => 'B+',
-        70 => 'B',
-        65 => 'B-',
-        60 => 'C+',
-        55 => 'C',
-        40 => 'D',
-        0 => 'E',
+        ['batas' => 85, 'operator' => '>=', 'huruf' => 'A'],
+        ['batas' => 80, 'operator' => '>', 'huruf' => 'A-'],
+        ['batas' => 75, 'operator' => '>=', 'huruf' => 'B+'],
+        ['batas' => 70, 'operator' => '>=', 'huruf' => 'B'],
+        ['batas' => 65, 'operator' => '>=', 'huruf' => 'B-'],
+        ['batas' => 50, 'operator' => '>=', 'huruf' => 'C'],
+        ['batas' => 40, 'operator' => '>=', 'huruf' => 'D'],
+        ['batas' => 0, 'operator' => '>=', 'huruf' => 'E'],
     ],
 
     // Penandatangan pada dokumen nilai akhir

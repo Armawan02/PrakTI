@@ -7,17 +7,17 @@
         <div class="col-lg-8">
             <section class="pk-panel">
                 <h2 class="pk-panel-title mb-1">Template penilaian dosen pembimbing</h2>
-                <p class="small text-secondary mb-3">Isi nilai 0–100 per kriteria. Nilai dosen dihitung dari rata-rata tertimbang dan menyumbang {{ config('prakti.bobot_nilai_akhir.pembimbing') }}% nilai akhir.</p>
+                <p class="small text-secondary mb-3">Isi nilai 0–100 untuk setiap komponen. Nilai dosen dihitung dari rata-rata (1+2+3)/3 dan menyumbang {{ config('prakti.bobot_nilai_akhir.pembimbing') }}% nilai akhir.</p>
                 <form method="POST" action="{{ route('pembimbing.penilaian.update', $pengajuan) }}" data-hitung-nilai>@csrf @method('PUT')
                     <div class="table-responsive"><table class="table pk-table align-middle">
-                        <thead><tr><th>Kriteria</th><th class="text-end">Bobot</th><th style="width: 140px">Nilai</th></tr></thead>
+                        <thead><tr><th>Komponen penilaian</th><th class="text-center">Formula</th><th style="width: 140px">Nilai (0–100)</th></tr></thead>
                         <tbody>
-                        @foreach (config('prakti.kriteria_pembimbing') as $kunci => $k)
-                            <tr><td><label for="nilai-{{ $kunci }}" class="fw-semibold">{{ $k['label'] }}</label></td><td class="text-end">{{ $k['bobot'] }}%</td>
-                                <td><input type="number" id="nilai-{{ $kunci }}" name="nilai[{{ $kunci }}]" min="0" max="100" step="0.01" required class="form-control text-end" data-bobot="{{ $k['bobot'] }}" value="{{ old('nilai.'.$kunci, $penilaian?->rincian[$kunci] ?? '') }}"></td></tr>
+                        @foreach (config('prakti.komponen_penilaian_pembimbing') as $field => $label)
+                            <tr><td><label for="{{ $field }}" class="fw-semibold">{{ $label }}</label></td><td class="text-center">({{ $loop->iteration }})</td>
+                                <td><input type="number" id="{{ $field }}" name="{{ $field }}" min="0" max="100" step="0.01" required class="form-control text-end" data-nilai-komponen value="{{ old($field, $penilaian?->{$field} ?? '') }}"></td></tr>
                         @endforeach
                         </tbody>
-                        <tfoot><tr><th colspan="2">Nilai dosen pembimbing</th><th class="text-end"><output data-hasil class="pk-final">–</output></th></tr></tfoot>
+                        <tfoot><tr><th colspan="2">Nilai Akhir (1+2+3)/3</th><th class="text-end"><output data-hasil class="pk-final">–</output></th></tr></tfoot>
                     </table></div>
                     <x-input name="catatan" label="Catatan untuk mahasiswa" type="textarea" rows="3" :value="$penilaian?->catatan_teks" />
                     <div class="d-flex flex-wrap gap-2">

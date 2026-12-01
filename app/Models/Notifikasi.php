@@ -56,6 +56,7 @@ class Notifikasi extends Model
         return match (true) {
             $role === User::ADMIN && $this->jenis === 'pengajuan' && $ref => route('admin.pengajuan.show', $ref),
             $role === User::ADMIN && $this->jenis === 'surat' => route('admin.verifikasi.index', ['tab' => 'surat']),
+            $role === User::ADMIN && $this->jenis === 'laporan' => route('admin.laporan.index'),
             $role === User::ADMIN && $this->jenis === 'penilaian' => route('admin.verifikasi.index', ['tab' => 'penilaian']),
             $role === User::ADMIN && $this->jenis === 'nilai_akhir' => route('admin.verifikasi.index', ['tab' => 'nilai_akhir']),
             $role === User::ADMIN && $this->jenis === 'penempatan' => route('admin.penempatan.index'),

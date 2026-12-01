@@ -1,6 +1,10 @@
 @extends('layouts.cetak')
 @section('judul', 'Logbook KPI '.$pengajuan->mahasiswa->nama_lengkap)
 
+@section('kop-resmi')
+    @include('partials.kop-resmi')
+@endsection
+
 @section('content')
     <h1>LOGBOOK KERJA PRAKTIK INDUSTRI</h1>
     <table class="identitas">

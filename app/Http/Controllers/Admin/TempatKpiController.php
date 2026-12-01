@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AktivitasSistem;
 use App\Models\TempatKpi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /** FR-24: informasi tempat KPI (SDD Tabel 3.4). Tempat berstatus aktif tampil di landing page. */
@@ -24,7 +25,13 @@ class TempatKpiController extends Controller
 
     public function store(Request $request)
     {
-        $t = TempatKpi::create($this->validasi($request));
+        $data = $this->validasi($request);
+        unset($data['gambar']);
+
+        $t = TempatKpi::create($data);
+        if ($request->hasFile('gambar')) {
+            $t->update(['gambar' => $request->file('gambar')->store('tempat-kpi', 'public')]);
+        }
         AktivitasSistem::catat("Menambah tempat KPI {$t->nama_instansi}", 'tempat', $t->id);
 
         return redirect()->route('admin.tempat.index')->with('sukses', 'Tempat KPI ditambahkan.');
@@ -34,7 +41,18 @@ class TempatKpiController extends Controller
 
     public function update(Request $request, TempatKpi $tempat)
     {
-        $tempat->update($this->validasi($request));
+        $data = $this->validasi($request);
+        unset($data['gambar']);
+
+        $gambarLama = $tempat->gambar;
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('tempat-kpi', 'public');
+        }
+
+        $tempat->update($data);
+        if ($request->hasFile('gambar') && $gambarLama) {
+            Storage::disk('public')->delete($gambarLama);
+        }
         AktivitasSistem::catat("Memperbarui tempat KPI {$tempat->nama_instansi}", 'tempat', $tempat->id);
 
         return redirect()->route('admin.tempat.index')->with('sukses', 'Informasi tempat KPI diperbarui.');
@@ -44,6 +62,9 @@ class TempatKpiController extends Controller
     {
         if ($tempat->pengajuan()->exists()) {
             return back()->with('gagal', 'Tempat ini dipakai pengajuan mahasiswa. Ubah statusnya menjadi nonaktif agar tidak tampil.');
+        }
+        if ($tempat->gambar) {
+            Storage::disk('public')->delete($tempat->gambar);
         }
         $tempat->delete();
 
@@ -62,6 +83,7 @@ class TempatKpiController extends Controller
             'email_pic' => ['nullable', 'email', 'max:100'],
             'no_hp_pic' => ['nullable', 'string', 'max:15'],
             'deskripsi' => ['nullable', 'string', 'max:2000'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'status' => ['required', Rule::in([TempatKpi::AKTIF, TempatKpi::NONAKTIF, TempatKpi::USULAN])],
         ]);
     }

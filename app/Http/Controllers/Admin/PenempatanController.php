@@ -28,6 +28,17 @@ class PenempatanController extends Controller
         $kelompok = $periode
             ? $periode->kelompok()->with(['penempatan.dosen', 'anggotaAktif.mahasiswa.pengajuanTerakhir.tempatKpi'])->get()
             : collect();
+        $prioritasStatus = array_flip([PenempatanDosen::DIAJUKAN, PenempatanDosen::DISETUJUI, PenempatanDosen::PERLU_PERBAIKAN, PenempatanDosen::DITAWARKAN, PenempatanDosen::DIBATALKAN]);
+        $kelompok->each(function ($k) use ($prioritasStatus) {
+            $k->setRelation('penempatan', $k->penempatan->sort(function ($a, $b) use ($prioritasStatus) {
+                $prioritas = ($prioritasStatus[$a->status] ?? 99) <=> ($prioritasStatus[$b->status] ?? 99);
+
+                return $prioritas ?: ($b->id <=> $a->id);
+            }));
+        });
+        $kelompok = $kelompok->sortByDesc(fn ($k) => $k->penempatan
+            ->where('status', PenempatanDosen::DIAJUKAN)
+            ->max('id') ?? 0)->values();
 
         $dosen = DosenPembimbing::whereHas('user', fn ($u) => $u->where('status', User::AKTIF))
             ->withCount(['penempatan as jumlah_disetujui' => fn ($q) => $q->where('status', PenempatanDosen::DISETUJUI)])

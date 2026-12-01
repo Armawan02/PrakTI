@@ -32,7 +32,7 @@ class VerifikasiDokumenController extends Controller
 
         $dokumen = DokumenKpi::with(['pengajuan.mahasiswa', 'pengajuan.tempatKpi', 'pengajuan.penilaian', 'pengajuan.nilaiAkhir'])
             ->whereIn('jenis_dokumen', self::KELOMPOK[$tab]['jenis'])->where('status_verifikasi', $status)
-            ->when($status === DokumenKpi::MENUNGGU, fn ($q) => $q->oldest('id'), fn ($q) => $q->latest('verified_at'))
+            ->when($status === DokumenKpi::MENUNGGU, fn ($q) => $q->latest('uploaded_at')->latest('id'), fn ($q) => $q->latest('verified_at'))
             ->paginate(15)->withQueryString();
 
         $jumlah = collect(self::KELOMPOK)->map(fn ($k) => DokumenKpi::whereIn('jenis_dokumen', $k['jenis'])->where('status_verifikasi', DokumenKpi::MENUNGGU)->count());

@@ -76,6 +76,11 @@
                     @foreach ($tempat as $t)
                         <div class="col-md-6 col-lg-4">
                             <article class="pk-place">
+                                @if ($t->url_gambar)
+                                    <img src="{{ $t->url_gambar }}" alt="Gedung {{ $t->nama_instansi }}" class="pk-place-image">
+                                @else
+                                    <div class="pk-place-image pk-place-image--fallback" role="img" aria-label="Belum ada foto gedung {{ $t->nama_instansi }}"><i class="bi bi-building" aria-hidden="true"></i></div>
+                                @endif
                                 <h3 class="pk-place-name">{{ $t->nama_instansi }}</h3>
                                 <p class="pk-place-field">{{ $t->jenis_instansi }}</p>
                                 @if ($t->deskripsi)<p class="pk-place-desc">{{ \Illuminate\Support\Str::limit($t->deskripsi, 160) }}</p>@endif

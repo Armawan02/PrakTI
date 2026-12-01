@@ -25,7 +25,7 @@ class PengajuanController extends Controller
             ->when($request->query('periode'), fn ($q, $id) => $q->where('periode_id', $id))
             ->when($request->query('q'), fn ($q, $c) => $q->where(fn ($w) => $w->whereHas('tempatKpi', fn ($t) => $t->where('nama_instansi', 'like', "%{$c}%"))
                 ->orWhereHas('mahasiswa', fn ($m) => $m->where('nama_lengkap', 'like', "%{$c}%")->orWhere('nim', 'like', "%{$c}%"))))
-            ->when($status === PengajuanKpi::DIAJUKAN, fn ($q) => $q->oldest('updated_at'), fn ($q) => $q->latest('id'))
+            ->when($status === PengajuanKpi::DIAJUKAN, fn ($q) => $q->latest('updated_at'), fn ($q) => $q->latest('id'))
             ->paginate(15)->withQueryString();
 
         return view('admin.pengajuan.index', [

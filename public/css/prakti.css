@@ -464,6 +464,8 @@ details.pk-panel > summary { cursor: pointer; }
 .pk-flow strong { display: block; margin-bottom: .25rem; }
 .pk-flow span { color: var(--pk-muted); font-size: .9375rem; }
 .pk-place { height: 100%; display: flex; flex-direction: column; padding: 1.25rem; background: #fff; border: 1px solid var(--pk-line); border-radius: 12px; }
+.pk-place-image { width: calc(100% + 2.5rem); max-width: none; height: 180px; margin: -1.25rem -1.25rem 1rem; object-fit: cover; border-radius: 11px 11px 0 0; }
+.pk-place-image--fallback { display: grid; place-items: center; background: linear-gradient(135deg, #eef3f8, #dde7f2); color: #8ba0b7; font-size: 3rem; }
 .pk-place-name { font-size: 1.0625rem; font-weight: 700; margin: 0 0 .125rem; }
 .pk-place-field { color: var(--pk-gold); font-weight: 600; font-size: .875rem; margin-bottom: .75rem; }
 .pk-place-desc { color: var(--pk-muted); font-size: .9375rem; }

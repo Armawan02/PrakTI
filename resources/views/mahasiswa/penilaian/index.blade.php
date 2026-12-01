@@ -43,7 +43,7 @@
             <h2 class="pk-panel-title mb-1">PDF Penilaian Dosen Pembimbing</h2>
             <p class="small text-secondary mb-3">Dokumen ini terisi otomatis dengan identitas dan nilai dari dosen pembimbing. Berbeda dari template penilaian dosen penguji dan pembimbing lapangan di bawah.</p>
             @if ($penilaianPembimbingSiap)
-                <a href="{{ route('mahasiswa.penilaian.dosen-pembimbing.cetak') }}" target="_blank" rel="noopener" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i>Cetak / Simpan PDF Penilaian Dosen Pembimbing</a>
+                <a href="{{ route('mahasiswa.penilaian.dosen-pembimbing.cetak') }}" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i>Cetak / Simpan PDF Penilaian Dosen Pembimbing</a>
             @elseif (! $laporanOk && $pengajuan->status === 'berjalan')
                 <div class="alert alert-secondary mb-0">PDF penilaian tersedia setelah laporan akhir disetujui dosen pembimbing dan admin.</div>
             @elseif ($pb?->status === 'final')
@@ -78,8 +78,8 @@
                 <div class="alert alert-secondary mb-0">Template penguji dan pembimbing lapangan tersedia setelah dosen pembimbing menetapkan nilai.</div>
             @else
                 <div class="d-flex flex-wrap gap-2 mb-4">
-                    <a href="{{ route('mahasiswa.penilaian.dosen-penguji.template') }}" target="_blank" rel="noopener" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i>Template Penilaian Dosen Penguji</a>
-                    <a href="{{ route('mahasiswa.penilaian.pembimbing-lapangan.template') }}" target="_blank" rel="noopener" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i>Template Penilaian Pembimbing Lapangan</a>
+                    <a href="{{ route('mahasiswa.penilaian.dosen-penguji.template') }}" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i>Template Penilaian Dosen Penguji</a>
+                    <a href="{{ route('mahasiswa.penilaian.pembimbing-lapangan.template') }}" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i>Template Penilaian Pembimbing Lapangan</a>
                 </div>
                 @foreach ([
                     ['jenis' => 'penguji', 'dokumen' => $dokPenguji, 'nama' => $pPenguji?->nama_penilai, 'nilai' => $pPenguji?->nilai, 'status' => $pPenguji?->status,

@@ -215,7 +215,8 @@ class PenilaianDosenPembimbingTest extends TestCase
             ->assertSeeText('Dokumen penilaian dosen penguji bertanda tangan')
             ->assertSeeText('Dokumen penilaian pembimbing lapangan bertanda tangan')
             ->assertSeeText('Unggah dokumen penilaian dosen penguji')
-            ->assertSeeText('Unggah dokumen penilaian pembimbing lapangan');
+            ->assertSeeText('Unggah dokumen penilaian pembimbing lapangan')
+            ->assertDontSee('target="_blank"', false);
 
         $this->actingAs($student)
             ->get(route('mahasiswa.penilaian.dosen-penguji.template'))

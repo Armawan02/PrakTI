@@ -21,7 +21,11 @@ class SuratPermohonanController extends Controller
         $data = $request->validate($this->aturanAnggota());
         $pengajuan->loadMissing('mahasiswa', 'periode', 'tempatKpi');
         $anggota = array_values($data['anggota']);
-        $anggota[0] = ['nama' => $pengajuan->mahasiswa->nama_lengkap, 'nim' => $pengajuan->mahasiswa->nim];
+        $anggota[0] = [
+            'nama' => $pengajuan->mahasiswa->nama_lengkap,
+            'nim' => $pengajuan->mahasiswa->nim,
+            'no_hp' => $pengajuan->mahasiswa->no_hp,
+        ];
         $surat = DB::transaction(function () use ($pengajuan, $data, $anggota, $request) {
             $setelan = PengaturanSurat::query()->lockForUpdate()->findOrFail(1);
             $surat = SuratPermohonanKpi::query()->where('pengajuan_id', $pengajuan->id)->lockForUpdate()->first();
@@ -145,6 +149,7 @@ class SuratPermohonanController extends Controller
             'anggota' => ['required', 'array', 'min:1', 'max:4'],
             'anggota.*.nama' => ['required', 'string', 'max:100'],
             'anggota.*.nim' => ['required', 'string', 'max:20', 'alpha_dash'],
+            'anggota.*.no_hp' => ['nullable', 'string', 'max:30'],
         ];
     }
 

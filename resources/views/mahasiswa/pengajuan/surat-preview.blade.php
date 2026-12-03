@@ -45,10 +45,10 @@
     <p class="surat-paragraph">Tanggal {{ $surat->tanggal_mulai->locale('id')->translatedFormat('j F Y') }} s/d {{ $surat->tanggal_selesai->locale('id')->translatedFormat('j F Y') }}. Adapun nama-nama mahasiswa yang akan mengikuti kegiatan kerja praktek industri adalah sebagai berikut:</p>
 
     <table class="tabel surat-table">
-        <thead><tr><th style="width: 8%">No.</th><th>Nama</th><th>NIM</th><th>Prodi</th></tr></thead>
+        <thead><tr><th style="width: 6%">No.</th><th>Nama</th><th>NIM</th><th>Prodi</th><th>No. HP</th></tr></thead>
         <tbody>
             @foreach ($surat->anggota as $i => $anggota)
-                <tr><td>{{ $i + 1 }}</td><td>{{ $anggota['nama'] }}</td><td>{{ $anggota['nim'] }}</td><td>{{ $pengajuan->mahasiswa->program_studi }}</td></tr>
+                <tr><td>{{ $i + 1 }}</td><td>{{ $anggota['nama'] }}</td><td>{{ $anggota['nim'] }}</td><td>{{ $pengajuan->mahasiswa->program_studi }}</td><td>{{ $anggota['no_hp'] ?? '-' }}</td></tr>
             @endforeach
         </tbody>
     </table>

@@ -7,7 +7,9 @@ use App\Models\SuratPermohonanKpi;
 class SuratPermohonanPdfGenerator
 {
     private const LEBAR = 595.28;
+
     private const TINGGI = 841.89;
+
     private array $perintah = [];
 
     public function unduh(SuratPermohonanKpi $surat)
@@ -64,12 +66,12 @@ class SuratPermohonanPdfGenerator
 
         $anggota = array_values($surat->anggota ?? []);
         $prodi = $surat->pengajuan->mahasiswa->program_studi;
-        $baris = [['NO', 'NAMA', 'NIM', 'PRODI']];
+        $baris = [['NO', 'NAMA', 'NIM', 'PRODI', 'NO. HP']];
         foreach ($anggota as $i => $orang) {
-            $baris[] = [(string) ($i + 1), $orang['nama'], $orang['nim'], $prodi];
+            $baris[] = [(string) ($i + 1), $orang['nama'], $orang['nim'], $prodi, $orang['no_hp'] ?? '-'];
         }
-        $lebarKolom = [34, 185, 105, 165];
-        $batasKolom = [4, 34, 18, 28];
+        $lebarKolom = [28, 144, 82, 106, 129];
+        $batasKolom = [4, 25, 14, 18, 22];
         foreach ($baris as $nomorBaris => $kolom) {
             $barisKolom = [];
             foreach ($kolom as $i => $isi) {

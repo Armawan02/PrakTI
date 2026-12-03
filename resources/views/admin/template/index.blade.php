@@ -4,6 +4,11 @@
 @section('content')
     <div class="row g-4">
         <div class="col-lg-8">
+            <section class="pk-panel">
+                <h2 class="pk-panel-title mb-1">Template surat permohonan KPI</h2>
+                <p class="small text-secondary mb-3">Format surat permohonan untuk diajukan ke PT atau instansi.</p>
+                <x-berkas href="{{ route('admin.template.surat-permohonan') }}" nama="Template_Surat_Permohonan_KPI.docx" ukuran="Template Word resmi" />
+            </section>
             @foreach (\App\Support\Template::JENIS as $jenis => $label)
                 <section class="pk-panel">
                     <h2 class="pk-panel-title mb-1">{{ $label }}</h2>

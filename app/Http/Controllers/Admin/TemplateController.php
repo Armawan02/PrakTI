@@ -22,6 +22,14 @@ class TemplateController extends Controller
         ]);
     }
 
+    public function unduhSuratPermohonan()
+    {
+        $path = resource_path('templates/surat-permohonan-kpi.docx');
+        abort_unless(is_file($path), 404, 'Template surat permohonan tidak ditemukan.');
+
+        return response()->download($path, 'Template_Surat_Permohonan_KPI.docx');
+    }
+
     public function updatePengaturanSurat(Request $request)
     {
         $pengaturan = PengaturanSurat::query()->findOrFail(1);
@@ -57,7 +65,7 @@ class TemplateController extends Controller
     public function destroy(string $kode)
     {
         $path = Template::pathDariKode($kode);
-        abort_unless($path, 404);
+        abort_unless($path !== null, 404);
         Storage::disk()->delete($path);
 
         return back()->with('sukses', 'Template dihapus.');

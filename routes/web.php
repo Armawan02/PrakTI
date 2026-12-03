@@ -100,6 +100,7 @@ Route::middleware(['auth', 'role:admin,mahasiswa,pembimbing'])->group(function (
         Route::get('statistik', Admin\StatistikController::class)->name('statistik');
 
         Route::get('template', [Admin\TemplateController::class, 'index'])->name('template.index');
+        Route::get('template/surat-permohonan', [Admin\TemplateController::class, 'unduhSuratPermohonan'])->name('template.surat-permohonan');
         Route::post('template', [Admin\TemplateController::class, 'store'])->name('template.store');
         Route::put('template/pengaturan-surat', [Admin\TemplateController::class, 'updatePengaturanSurat'])->name('template.pengaturan-surat');
         Route::delete('template/{kode}', [Admin\TemplateController::class, 'destroy'])->name('template.destroy');

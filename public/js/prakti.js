@@ -1,4 +1,4 @@
-// PrakTI — interaksi di sisi browser (tanpa build step)
+// PrakTI — interaksi di sisi browser  (tanpa build step)
 document.addEventListener('DOMContentLoaded', () => {
   const normalisasiCari = (nilai) => nilai.toLocaleLowerCase('id').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 

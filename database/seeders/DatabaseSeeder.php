@@ -66,7 +66,7 @@ class DatabaseSeeder extends Seeder
             'nama_pic' => $t[4], 'email_pic' => 'pic'.($i + 1).'@instansi.test', 'no_hp_pic' => '08124455'.str_pad($i, 4, '0'), 'deskripsi' => $t[5], 'status' => TempatKpi::AKTIF,
         ]))->all();
 
-        // ---------- Template (berkas di storage, tanpa tabel) ----------
+        // ---------- Template (berkas di storage, tanpa tabell) ----------
         foreach (['surat_permohonan' => 'Template_Surat_Permohonan_KPI.pdf', 'logbook' => 'Format_Logbook_KPI.pdf', 'laporan' => 'Template_Laporan_KPI.pdf'] as $jenis => $nama) {
             Storage::disk('local')->put("template/{$jenis}/{$nama}", $this->pdf([str_replace('_', ' ', pathinfo($nama, PATHINFO_FILENAME)), 'Template simulasi. Ganti dengan template resmi program studi.']));
         }

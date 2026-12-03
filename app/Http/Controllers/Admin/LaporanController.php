@@ -34,7 +34,7 @@ class LaporanController extends Controller
                 ->where(fn (Builder $cocok) => $cocok
                     ->where('nama_lengkap', 'like', "%{$pencarian}%")
                     ->orWhere('nim', 'like', "%{$pencarian}%"))))
-            ->when($status === LaporanKpi::ADMIN_MENUNGGU, fn (Builder $query) => $query->oldest('id'), fn (Builder $query) => $query->latest('admin_diperiksa_at'))
+            ->when($status === LaporanKpi::ADMIN_MENUNGGU, fn (Builder $query) => $query->latest('id'), fn (Builder $query) => $query->latest('admin_diperiksa_at'))
             ->paginate(15)->withQueryString();
 
         return view('admin.laporan.index', [

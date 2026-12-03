@@ -142,7 +142,6 @@ Route::middleware(['auth', 'role:admin,mahasiswa,pembimbing'])->group(function (
             Route::post('penilaian/pembimbing-lapangan/dokumen', 'unggahDokumenLapangan')->name('penilaian.pembimbing-lapangan.unggah');
             Route::post('penilaian/pembimbing-lapangan', 'simpanNilaiLapangan')->name('penilaian.pembimbing-lapangan.simpan');
             Route::get('rekapitulasi-nilai', 'nilai')->name('nilai.index');
-            Route::get('rekapitulasi-nilai/cetak', 'cetakRekapitulasi')->name('nilai.cetak');
             Route::post('rekapitulasi-nilai', 'unggahNilaiAkhir')->name('nilai.unggah');
         });
     });

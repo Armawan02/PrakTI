@@ -38,15 +38,11 @@ class VerifikasiDokumenController extends Controller
 
         $dokumen = DokumenKpi::with(['pengajuan.mahasiswa', 'pengajuan.tempatKpi', 'pengajuan.penilaian', 'pengajuan.nilaiAkhir'])
             ->whereIn('jenis_dokumen', self::KELOMPOK[$tab]['jenis'])->where('status_verifikasi', $status)
-<<<<<<< HEAD
-            ->when($status === DokumenKpi::MENUNGGU, fn ($q) => $q->latest('uploaded_at')->latest('id'), fn ($q) => $q->latest('verified_at'))
-=======
             ->when($pencarian !== '', fn (Builder $query) => $query->whereHas('mahasiswa', fn (Builder $mahasiswa) => $mahasiswa
                 ->where(fn (Builder $cocok) => $cocok
                     ->where('nama_lengkap', 'like', "%{$pencarian}%")
                     ->orWhere('nim', 'like', "%{$pencarian}%"))))
-            ->when($status === DokumenKpi::MENUNGGU, fn ($q) => $q->oldest('id'), fn ($q) => $q->latest('verified_at'))
->>>>>>> 926b02515c48ba7a8da3803f100b560bfe65db53
+            ->when($status === DokumenKpi::MENUNGGU, fn ($q) => $q->latest('uploaded_at')->latest('id'), fn ($q) => $q->latest('verified_at'))
             ->paginate(15)->withQueryString();
 
         $jumlah = collect(self::KELOMPOK)->map(fn ($k) => DokumenKpi::whereIn('jenis_dokumen', $k['jenis'])->where('status_verifikasi', DokumenKpi::MENUNGGU)->count());

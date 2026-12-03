@@ -14,7 +14,7 @@ use App\Models\User;
 use App\Support\Berkas;
 use Illuminate\Http\Request;
 
-/** FR-17 (melihat nilai), FR-18 (nilai eksternal), FR-19 & FR-20 (rekapitulasi dan dokumen nilai akhir). */
+/** FR-17 (melihat nilai), FR-18 (nilai eksternal), FR-19 & FR-20 (nilai akhir). */
 class PenilaianController extends Controller
 {
     public function index(Request $request)
@@ -58,15 +58,6 @@ class PenilaianController extends Controller
             'Template penilaian tersedia setelah dosen pembimbing menetapkan nilai.');
 
         return view('ekspor.template-penilaian-lapangan', compact('pengajuan'));
-    }
-
-    public function cetakRekapitulasi(Request $request)
-    {
-        $pengajuan = $this->muatUntukCetak($request);
-        abort_unless($pengajuan->nilaiAkhir && $this->seluruhDokumenPenilaianTerunggah($pengajuan), 404,
-            'Rekapitulasi tersedia setelah ketiga dokumen penilaian diunggah.');
-
-        return view('ekspor.rekapitulasi-penilaian', compact('pengajuan'));
     }
 
     public function unggahDokumenPembimbing(Request $request)
@@ -191,9 +182,8 @@ class PenilaianController extends Controller
     {
         $pengajuan = $this->pengajuan($request);
         $pengajuan?->load(['penilaian', 'dokumen', 'nilaiAkhir', 'tempatKpi', 'kelompok.penempatan.dosen']);
-        $dokumenPenilaianLengkap = $pengajuan && $this->seluruhDokumenPenilaianTerunggah($pengajuan);
 
-        return view('mahasiswa.penilaian.nilai', compact('pengajuan', 'dokumenPenilaianLengkap'));
+        return view('mahasiswa.penilaian.nilai', compact('pengajuan'));
     }
 
     public function unggahNilaiAkhir(Request $request)

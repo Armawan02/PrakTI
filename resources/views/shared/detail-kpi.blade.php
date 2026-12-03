@@ -59,7 +59,7 @@
                     @if ($mode === 'pembimbing' && $pengajuan->laporanTerakhir?->status === 'disetujui' && $pengajuan->penilaianJenis('dosen_pembimbing')?->status !== 'final')
                         <a href="{{ route('pembimbing.penilaian.edit', $pengajuan) }}" class="btn btn-sm btn-primary">Input nilai</a>
                     @endif
-                    @if ($pengajuan->nilaiAkhir)<a href="{{ route('ekspor.nilai-akhir', $pengajuan) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer me-1"></i>Dokumen nilai akhir</a>@endif
+                    @if ($pengajuan->nilaiAkhir)<a href="{{ route('ekspor.nilai-akhir', $pengajuan) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer me-1"></i>Dokumen nilai akhir</a>@endif
                 </div>
             </div>
             @include('shared.penilaian', ['pengajuan' => $pengajuan, 'tampilkanDraf' => $mode === 'pembimbing'])

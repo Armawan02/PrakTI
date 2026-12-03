@@ -13,28 +13,56 @@
     $ttd = config('prakti.penandatangan');
 @endphp
 
+@section('style')
+    <style>
+        body { color: #111; font-size: 11pt; line-height: 1.25; }
+        .halaman { width: 210mm; min-height: 297mm; margin: 1.5rem auto; padding: 18mm 17mm; }
+        .judul-dokumen { margin: 0 0 8mm; font-size: 15pt; text-align: center; }
+        .bagian-judul { margin: 7mm 0 3mm; font-size: 11pt; }
+        .identitas td { padding: 1.5mm 0; }
+        .identitas td:first-child { width: 30%; }
+        .identitas td:nth-child(2) { width: 3%; }
+        .identitas td:last-child { width: 67%; }
+        .tabel-nilai th, .tabel-nilai td { padding: 2.5mm 2mm; }
+        .tabel-nilai th { text-align: center; }
+        .tabel-nilai td:nth-child(n+3) { text-align: right; white-space: nowrap; }
+        .hasil-akhir { width: 55%; margin: 6mm 0 0 auto; border-collapse: collapse; }
+        .hasil-akhir th, .hasil-akhir td { border: 1px solid var(--line); padding: 2.5mm 3mm; }
+        .hasil-akhir th { background: #F1F4F8; text-align: left; }
+        .hasil-akhir td { text-align: right; font-weight: 700; }
+        .ttd { margin-top: 15mm; page-break-inside: avoid; }
+        .catatan { page-break-inside: avoid; }
+        @page { size: A4; margin: 18mm 17mm; }
+        @media print {
+            .halaman { width: auto; min-height: auto; margin: 0; padding: 0; }
+        }
+    </style>
+@endsection
+
+@section('kop-resmi')
+    @include('partials.kop-resmi')
+@endsection
+
 @section('content')
-    <h1>DOKUMEN NILAI AKHIR KERJA PRAKTIK INDUSTRI</h1>
+    <h1 class="judul-dokumen">DOKUMEN NILAI AKHIR<br>KERJA PRAKTIK INDUSTRI</h1>
     <table class="identitas">
-        <tr><td>Nama mahasiswa</td><td>: {{ $pengajuan->mahasiswa->nama_lengkap }}</td></tr>
-        <tr><td>NIM</td><td>: {{ $pengajuan->mahasiswa->nim }}</td></tr>
-        <tr><td>Program studi</td><td>: {{ $pengajuan->mahasiswa->program_studi }}, {{ $pengajuan->mahasiswa->fakultas }}</td></tr>
-        <tr><td>Instansi</td><td>: {{ $pengajuan->nama_instansi }}</td></tr>
-        <tr><td>Periode</td><td>: {{ $pengajuan->periode->nama_periode }}</td></tr>
+        <tr><td>Nama mahasiswa</td><td>:</td><td>{{ $pengajuan->mahasiswa->nama_lengkap }}</td></tr>
+        <tr><td>NIM</td><td>:</td><td>{{ $pengajuan->mahasiswa->nim }}</td></tr>
+        <tr><td>Program studi</td><td>:</td><td>{{ $pengajuan->mahasiswa->program_studi }}, {{ $pengajuan->mahasiswa->fakultas }}</td></tr>
+        <tr><td>Instansi</td><td>:</td><td>{{ $pengajuan->nama_instansi }}</td></tr>
+        <tr><td>Periode</td><td>:</td><td>{{ $pengajuan->periode->nama_periode }}</td></tr>
     </table>
-    <table class="tabel">
-        <thead><tr><th>Komponen</th><th>Nama penilai</th><th class="angka">Bobot</th><th class="angka">Nilai</th><th class="angka">Nilai x bobot</th></tr></thead>
+    <h2 class="bagian-judul">Rincian penilaian</h2>
+    <table class="tabel tabel-nilai">
+        <thead><tr><th>Komponen penilaian</th><th>Nama penilai</th><th>Bobot</th><th>Nilai</th><th>Nilai terbobot</th></tr></thead>
         <tbody>
         @foreach ($baris as [$k, $nama, $b, $v])
             <tr><td>{{ $k }}</td><td>{{ $nama ?? '-' }}</td><td class="angka">{{ $f($b) }}%</td><td class="angka">{{ $f($v) }}</td><td class="angka">{{ $f($v * $b / 100) }}</td></tr>
         @endforeach
         </tbody>
-        <tfoot>
-            <tr><th colspan="4">Nilai akhir</th><th class="angka">{{ $f($n->nilai_akhir) }}</th></tr>
-            <tr><th colspan="4">Predikat</th><th class="angka">{{ $n->predikat }}</th></tr>
-        </tfoot>
     </table>
     @if ($pb?->komponenPembimbingLengkap())
+        <h2 class="bagian-judul">Rincian nilai dosen pembimbing</h2>
         <table class="tabel">
             <thead><tr><th>Rincian nilai dosen pembimbing</th><th class="angka">Nilai</th></tr></thead>
             <tbody>
@@ -44,6 +72,7 @@
             </tbody>
         </table>
     @elseif ($pb?->rincian)
+        <h2 class="bagian-judul">Rincian nilai dosen pembimbing</h2>
         <table class="tabel">
             <thead><tr><th>Rincian nilai dosen pembimbing</th><th class="angka">Bobot</th><th class="angka">Nilai</th></tr></thead>
             <tbody>
@@ -53,6 +82,10 @@
             </tbody>
         </table>
     @endif
+    <table class="hasil-akhir">
+        <tr><th>Nilai akhir</th><td>{{ $f($n->nilai_akhir) }}</td></tr>
+        <tr><th>Predikat</th><td>{{ $n->predikat }}</td></tr>
+    </table>
     <div class="ttd" style="--kolom: {{ count($ttd) }}">
         @foreach ($ttd as $t)
             <div>{{ $t['jabatan'] }}<div class="ruang"></div><div class="nama">{{ ($t['dari_pembimbing'] ?? false) ? ($pengajuan->pembimbing?->nama_lengkap ?? '....................................') : $t['nama'] }}</div></div>

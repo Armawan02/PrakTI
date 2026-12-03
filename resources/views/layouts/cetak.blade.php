@@ -53,12 +53,12 @@
 </head>
 <body>
 <div class="toolbar">
-    <button type="button" onclick="window.print()">Cetak</button>
+    <button type="button" id="tombol-cetak">Cetak</button>
     @yield('aksi-cetak')
     @hasSection('aksi-kembali')
         @yield('aksi-kembali')
     @else
-        <a href="javascript:history.back()">Kembali</a>
+        <a href="{{ url()->previous() }}">Kembali</a>
     @endif
 </div>
 <div class="halaman">
@@ -72,5 +72,8 @@
     @endif
     @yield('content')
 </div>
+<script>
+    document.getElementById('tombol-cetak').addEventListener('click', () => window.print());
+</script>
 </body>
 </html>

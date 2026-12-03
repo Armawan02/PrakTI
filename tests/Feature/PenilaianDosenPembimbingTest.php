@@ -286,10 +286,7 @@ class PenilaianDosenPembimbingTest extends TestCase
 
         $this->assertDatabaseMissing('nilai_akhir', ['mahasiswa_id' => $pengajuan->mahasiswa_id]);
         $this->actingAs($student)
-            ->get(route('mahasiswa.nilai.cetak'))
-            ->assertNotFound();
-        $this->actingAs($student)
-            ->get(route('mahasiswa.nilai.cetak'))
+            ->get('/mahasiswa/rekapitulasi-nilai/cetak')
             ->assertNotFound();
 
         $admin = $this->createUser(User::ADMIN, 'admin');
@@ -329,13 +326,22 @@ class PenilaianDosenPembimbingTest extends TestCase
         ]);
 
         $this->actingAs($student)
-            ->get(route('mahasiswa.nilai.cetak'))
+            ->get(route('mahasiswa.nilai.index'))
             ->assertOk()
-            ->assertViewIs('ekspor.rekapitulasi-penilaian')
+            ->assertSee(route('ekspor.nilai-akhir', $pengajuan))
+            ->assertDontSeeText('Cetak / Simpan PDF Rekapitulasi Penilaian KP')
+            ->assertDontSee('target="_blank"', false);
+
+        $this->actingAs($student)
+            ->get(route('ekspor.nilai-akhir', $pengajuan))
+            ->assertOk()
+            ->assertViewIs('ekspor.nilai-akhir')
             ->assertSeeText('Nadia Pratama')
             ->assertSeeText('2026001')
             ->assertSeeText('81,00')
-            ->assertSeeText('A-');
+            ->assertSeeText('A-')
+            ->assertSeeText('KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI')
+            ->assertSeeText('Rincian penilaian');
 
         $dokumen = DokumenKpi::query()->where('mahasiswa_id', $pengajuan->mahasiswa_id)->get();
         $this->assertCount(3, $dokumen);
@@ -454,7 +460,7 @@ class PenilaianDosenPembimbingTest extends TestCase
             'nilai_akhir' => 81.6,
         ]);
         $this->actingAs($student)
-            ->get(route('mahasiswa.nilai.cetak'))
+            ->get(route('ekspor.nilai-akhir', $pengajuan))
             ->assertOk()
             ->assertSeeText('81,60');
         $this->assertDatabaseHas('dokumen_kpi', [

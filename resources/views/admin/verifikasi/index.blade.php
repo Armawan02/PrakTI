@@ -69,7 +69,7 @@
                     <x-berkas :href="route('dokumen.unduh', $d)" :nama="$d->nama_file" :ukuran="$d->ukuran_format" :lihat="true" />
                     <div class="small text-secondary mt-2">Diunggah {{ $d->uploaded_at->translatedFormat('d M Y H:i') }}</div>
                     @if ($nilai)<p class="mt-2 mb-0 small">Nilai pada sistem: <strong>{{ number_format($nilai->nilai, 2, ',', '.') }}</strong> oleh {{ $nilai->nama_penilai }}. Cocokkan dengan dokumen.</p>@endif
-                    @if ($d->jenis_dokumen === 'nilai_akhir' && $p->nilaiAkhir)<p class="mt-2 mb-0 small">Nilai akhir di sistem: <strong>{{ number_format($p->nilaiAkhir->nilai_akhir, 2, ',', '.') }} ({{ $p->nilaiAkhir->predikat }})</strong>. <a href="{{ route('ekspor.nilai-akhir', $p) }}" target="_blank" rel="noopener">Dokumen dari sistem</a></p>@endif
+                    @if ($d->jenis_dokumen === 'nilai_akhir' && $p->nilaiAkhir)<p class="mt-2 mb-0 small">Nilai akhir di sistem: <strong>{{ number_format($p->nilaiAkhir->nilai_akhir, 2, ',', '.') }} ({{ $p->nilaiAkhir->predikat }})</strong>. <a href="{{ route('ekspor.nilai-akhir', $p) }}">Dokumen dari sistem</a></p>@endif
                 </div>
                 <div class="col-lg-7">
                     @if ($status === 'menunggu')
